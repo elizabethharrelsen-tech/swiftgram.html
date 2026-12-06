@@ -16,14 +16,14 @@ body{background:#000;color:#fff;max-width:480px;margin:0 auto;min-height:100vh}
 .storyRing img{width:100%;height:100%;border-radius:50%;border:3px solid #000;object-fit:cover}
 .story b{font-size:11px;display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .post{border-bottom:1px solid #222;padding-bottom:12px}
-.postHead{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.postHead{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}
 .postHead img{width:38px;height:38px;border-radius:50%;object-fit:cover}
 .postImg,.postVideo{width:100%;aspect-ratio:1/1;object-fit:cover;background:#111}
 .actions{display:flex;gap:16px;padding:10px 12px 4px;font-size:26px;align-items:center}
 .actions .save{margin-left:auto}
 .likes{padding:2px 12px;font-size:14px;font-weight:700;cursor:pointer}
 .caption{padding:2px 12px;font-size:14px}
-.comments{padding:2px 12px;font-size:13px;color:#aaa}
+.comments{padding:2px 12px;font-size:13px;color:#aaa;cursor:pointer}
 .addComment{display:flex;gap:8px;padding:8px 12px}
 .addComment img{width:28px;height:28px;border-radius:50%}
 .addComment input{flex:1;background:transparent;border:none;color:#fff;outline:none}
@@ -37,8 +37,12 @@ body{background:#000;color:#fff;max-width:480px;margin:0 auto;min-height:100vh}
 .reel{height:calc(100vh - 130px);position:relative;background:#000;margin-bottom:2px}
 .reel video,.reel img{width:100%;height:100%;object-fit:cover}
 .reelInfo{position:absolute;bottom:90px;left:12px;right:70px}
-.reelActions{position:absolute;right:10px;bottom:100px;display:flex;flex-direction:column;gap:18px;text-align:center;font-size:28px}
+.reelActions{position:absolute;right:10px;bottom:100px;display:flex;flex-direction:column;gap:18px;text-align:center;font-size:28px;align-items:center}
 .reelActions span{font-size:12px;display:block}
+.reelProfileWrap{position:relative;width:48px;height:48px;margin-bottom:2px}
+.reelProfileImg{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #fff;cursor:pointer}
+.reelFollowBtn{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);background:#fe2c55;color:#fff;border:2px solid #000;border-radius:50%;width:22px;height:22px;font-size:14px;line-height:18px;font-weight:900;cursor:pointer;z-index:3}
+.reelFollowBtn.followed{background:#fff;color:#fe2c55}
 .profileHead{padding:16px 14px;display:flex;gap:16px;align-items:center}
 .profileHead img{width:84px;height:84px;border-radius:50%;object-fit:cover}
 .pStats{display:flex;gap:18px;text-align:center;flex:1}.pStats b{display:block}.pStats span{font-size:12px;color:#aaa}
@@ -60,15 +64,30 @@ body{background:#000;color:#fff;max-width:480px;margin:0 auto;min-height:100vh}
 .msgInput input{flex:1;background:#262626;border:none;border-radius:20px;padding:12px;color:#fff;outline:none}
 .msgInput button{background:#0095f6;color:#fff;border:none;border-radius:50%;width:44px;height:44px}
 .searchBox{padding:12px}.searchBox input{width:100%;padding:12px;background:#262626;border:none;border-radius:10px;color:#fff;outline:none}
-.followSmall{padding:5px 12px;background:#0095f6;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:12px}
+.followSmall{padding:5px 12px;background:#fe2c55;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:12px}
+.followSmall.followed{background:#262626;color:#fff}
 .hiddenFile{display:none}
 #mainApp{display:none;padding-bottom:70px}
 #page-auth{display:block}
+.soundBtn{position:absolute;top:60px;right:12px;background:rgba(0,0,0,0.7);border:none;color:#fff;border-radius:50%;width:44px;height:44px;font-size:20px;z-index:5}
+/* Comments Sheet */
+.commentsSheet{position:fixed;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);width:100%;max-width:480px;height:55vh;background:#1a1a1a;border-radius:20px 20px 0 0;z-index:100;transition:transform 0.3s;display:flex;flex-direction:column}
+.commentsSheet.open{transform:translateX(-50%) translateY(0)}
+.sheetHandle{width:40px;height:4px;background:#444;border-radius:2px;margin:10px auto}
+.sheetHeader{padding:0 16px 10px;text-align:center;border-bottom:1px solid #333;font-weight:700}
+.sheetList{flex:1;overflow-y:auto;padding:12px}
+.sheetComment{display:flex;gap:10px;margin-bottom:14px}
+.sheetComment img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+.sheetInput{display:flex;gap:8px;padding:10px;border-top:1px solid #333}
+.sheetInput img{width:36px;height:36px;border-radius:50%}
+.sheetInput input{flex:1;background:#262626;border:none;border-radius:20px;padding:10px;color:#fff;outline:none}
+.sheetInput button{background:none;border:none;color:#0095f6;font-weight:800}
+.sheetOverlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:99;display:none}
+.sheetOverlay.show{display:block}
 </style>
 </head>
 <body>
 
-<!-- ONLY ONE AUTH PAGE - DO NOT DUPLICATE -->
 <div id="page-auth">
   <div class="authBox">
     <div style="font-size:60px">📸</div><h1>Swift<i>Gram</i></h1>
@@ -106,6 +125,15 @@ body{background:#000;color:#fff;max-width:480px;margin:0 auto;min-height:100vh}
   <div class="exploreGrid" id="myGrid"></div>
 </div>
 
+<!-- OTHER USER PROFILE - opened when you tap their circle / name -->
+<div id="page-userProfile" class="page">
+  <div style="padding:12px;display:flex;gap:10px;align-items:center"><button onclick="showPage('reels')" style="background:none;border:none;color:#fff;font-size:22px">←</button><b id="upUsername">@user</b></div>
+  <div class="profileHead"><img id="upPic" src=""><div class="pStats"><div><b id="upPosts">0</b><span>posts</span></div><div><b id="upFollowers">0</b><span>followers</span></div><div><b id="upFollowing">0</b><span>following</span></div></div></div>
+  <div class="pBio"><b id="upName">Name</b><br><span id="upBio">Bio</span></div>
+  <div class="pBtns"><button id="upFollowBtn" onclick="toggleFollowFromProfile()" style="background:#fe2c55">Follow</button><button id="upMsgBtn" onclick="messageFromProfile()">Message</button></div>
+  <div class="exploreGrid" id="upGrid"></div>
+</div>
+
 <div id="page-dm" class="page"><h2 style="padding:14px">Messages 💬</h2><p style="padding:0 14px 10px;color:#aaa;font-size:13px">Only REAL people who signed up on this phone. No demo users.</p><div id="dmList"></div></div>
 
 <div id="page-chat" class="page"><div class="chatHeader"><button onclick="showPage('dm')" style="background:none;border:none;color:#fff;font-size:22px">←</button><img id="chatAvatar" src=""><div><b id="chatName">@user</b><br><small style="color:#4CAF50">● Active now</small></div></div><div class="msgs" id="chatMsgs"></div><div class="msgInput"><input id="chatInput" placeholder="Message..." onkeydown="if(event.key==='Enter') sendRealMessage()"><button onclick="sendRealMessage()">➤</button></div></div>
@@ -113,20 +141,38 @@ body{background:#000;color:#fff;max-width:480px;margin:0 auto;min-height:100vh}
 <div class="bottom"><button onclick="showPage('home')">🏠</button><button onclick="showPage('search')">🔍</button><button onclick="showPage('create')">➕</button><button onclick="showPage('reels')">🎞️</button><button onclick="showPage('profile')">👤</button></div>
 </div>
 
+<!-- COMMENTS SHEET - works for Reels + Posts -->
+<div id="sheetOverlay" class="sheetOverlay" onclick="closeComments()"></div>
+<div id="commentsSheet" class="commentsSheet">
+  <div class="sheetHandle"></div>
+  <div class="sheetHeader"><span id="sheetTitle">Comments</span> <button onclick="closeComments()" style="float:right;background:none;border:none;color:#fff;font-size:18px">✕</button></div>
+  <div class="sheetList" id="sheetList"></div>
+  <div class="sheetInput"><img id="sheetMyPic" src=""><input id="sheetInput" placeholder="Add a comment..." onkeydown="if(event.key==='Enter') sendSheetComment()"><button onclick="sendSheetComment()">Post</button></div>
+</div>
+
 <script>
-// ===== NO FIREBASE MODULE - PLAIN JS SO NOTHING CAN BREAK =====
-// All data saved in phone. All buttons work offline. No errors.
-var currentUser=null, allUsers=[], posts=[], reels=[], currentChatUser=null, selectedFileData=null, selectedFileType='image';
-var likedMap={}; var likesCount={};
+var currentUser=null, allUsers=[], posts=[], reels=[], currentChatUser=null, selectedFileData=null, selectedFileType='image', currentCommentPostId=null, currentViewUser=null;
+var likedMap={}; var likesCount={}; var followingMap={};
 try{ likedMap=JSON.parse(localStorage.getItem('sg_likes')||'{}'); }catch(e){ likedMap={}; }
 try{ likesCount=JSON.parse(localStorage.getItem('sg_likes_count')||'{}'); }catch(e){ likesCount={}; }
+try{ followingMap=JSON.parse(localStorage.getItem('sg_following')||'{}'); }catch(e){ followingMap={}; }
 function saveLikes(){ try{ localStorage.setItem('sg_likes',JSON.stringify(likedMap)); localStorage.setItem('sg_likes_count',JSON.stringify(likesCount)); }catch(e){} }
+function saveFollowing(){ try{ localStorage.setItem('sg_following',JSON.stringify(followingMap)); }catch(e){} }
 function loadLocal(){ try{ allUsers=JSON.parse(localStorage.getItem('sg_users')||'[]'); posts=JSON.parse(localStorage.getItem('sg_posts')||'[]'); reels=JSON.parse(localStorage.getItem('sg_reels')||'[]'); currentUser=JSON.parse(localStorage.getItem('sg_me')||'null'); }catch(e){ allUsers=[]; posts=[]; reels=[]; currentUser=null; } }
 function saveLocal(){ try{ localStorage.setItem('sg_users',JSON.stringify(allUsers)); localStorage.setItem('sg_posts',JSON.stringify(posts)); localStorage.setItem('sg_reels',JSON.stringify(reels)); if(currentUser) localStorage.setItem('sg_me',JSON.stringify(currentUser)); }catch(e){ alert('Storage full - use smaller photo'); } }
 loadLocal();
 function esc(s){ if(!s) return ''; return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function setMsg(t){ document.getElementById('authMsg').textContent=t; }
-
+function findUserByName(name){ for(var i=0;i<allUsers.length;i++){ if(allUsers[i].username===name) return allUsers[i]; } return null; }
+function isFollowing(username){ if(!currentUser) return false; var key=currentUser.uid+'_follows'; var list=followingMap[key]||[]; return list.indexOf(username)!==-1; }
+function followerCountFor(username){
+  var count=0;
+  for(var k in followingMap){ var list=followingMap[k]||[]; if(list.indexOf(username)!==-1) count++; }
+  return count;
+}
+function followingCountFor(uid){
+  var list=followingMap[uid+'_follows']||[]; return list.length;
+}
 function showPage(p){
   var pages=document.querySelectorAll('#mainApp .page');
   for(var i=0;i<pages.length;i++) pages[i].classList.remove('active');
@@ -146,9 +192,8 @@ function doSignup(){
   var existing=null;
   for(var i=0;i<allUsers.length;i++){ if(allUsers[i].email===email){ existing=allUsers[i]; break; } }
   if(existing){
-    // FIX: Email already in use -> just log them in, no error
     if(existing.pass===pass){ currentUser=existing; saveLocal(); setMsg("Welcome back! Logging you in..."); setTimeout(enterApp,300); return; }
-    return setMsg("This email already has an account. Tap LOG IN with the SAME password. If you forgot it, tap 'Reset app' below to start fresh.");
+    return setMsg("This email already has an account. Tap LOG IN with the SAME password.");
   }
   for(var j=0;j<allUsers.length;j++){ if(allUsers[j].username.toLowerCase()===username.toLowerCase()) return setMsg("Username taken, try another"); }
   var nu={uid:"u_"+Date.now(), username:username, email:email, pass:pass, photo:"https://i.pravatar.cc/100?img=12", bio:"Creator in Lagos 🇳🇬"};
@@ -182,7 +227,7 @@ function handleFile(input){
   var reader=new FileReader();
   reader.onload=function(e){
     selectedFileData=e.target.result; selectedFileType=file.type.indexOf('video')===0?'video':'image';
-    if(selectedFileType==='video') document.getElementById('uploadPreview').innerHTML='<video src="'+selectedFileData+'" controls></video><p style="color:#4CAF50;margin-top:8px">✅ Video selected</p>';
+    if(selectedFileType==='video') document.getElementById('uploadPreview').innerHTML='<video src="'+selectedFileData+'" controls></video><p style="color:#4CAF50;margin-top:8px">✅ Video selected - sound will be kept</p>';
     else document.getElementById('uploadPreview').innerHTML='<img src="'+selectedFileData+'"><p style="color:#4CAF50;margin-top:8px">✅ Photo selected</p>';
   };
   reader.readAsDataURL(file);
@@ -192,8 +237,8 @@ function changePfp(input){
   var reader=new FileReader();
   reader.onload=function(e){
     currentUser.photo=e.target.result;
-    // Update all my posts avatars too
     for(var i=0;i<posts.length;i++){ if(posts[i].user===currentUser.username) posts[i].userImg=e.target.result; }
+    for(var i=0;i<reels.length;i++){ if(reels[i].user===currentUser.username) reels[i].userImg=e.target.result; }
     for(var i=0;i<allUsers.length;i++){ if(allUsers[i].uid===currentUser.uid) allUsers[i].photo=e.target.result; }
     saveLocal(); document.getElementById('profilePic').src=e.target.result; alert('Profile picture changed! ✅'); renderAll();
   };
@@ -222,29 +267,137 @@ function toggleLike(id){
 function addComment(id){
   var inp=document.getElementById('cInput_'+id); if(!inp||!inp.value.trim()) return;
   var post=null; for(var i=0;i<posts.length;i++){ if(posts[i].id===id) post=posts[i]; }
-  if(post){ post.comments.push({u:currentUser.username, t:inp.value}); saveLocal(); renderAll(); }
+  if(!post) for(var i=0;i<reels.length;i++){ if(reels[i].id===id) post=reels[i]; }
+  if(post){ if(!post.comments) post.comments=[]; post.comments.push({u:currentUser.username, uImg:currentUser.photo, t:inp.value}); saveLocal(); renderAll(); }
 }
+// ===== COMMENTS SHEET - WORKS FOR REELS + POSTS =====
+function openComments(postId){
+  currentCommentPostId=postId;
+  var post=null;
+  for(var i=0;i<posts.length;i++){ if(posts[i].id===postId) post=posts[i]; }
+  if(!post) for(var i=0;i<reels.length;i++){ if(reels[i].id===postId) post=reels[i]; }
+  if(!post) return;
+  document.getElementById('sheetTitle').textContent=(post.comments?post.comments.length:0)+' comments';
+  document.getElementById('sheetMyPic').src=currentUser.photo;
+  renderSheetComments();
+  document.getElementById('commentsSheet').classList.add('open');
+  document.getElementById('sheetOverlay').classList.add('show');
+  setTimeout(function(){ document.getElementById('sheetInput').focus(); },300);
+}
+function renderSheetComments(){
+  var post=null;
+  for(var i=0;i<posts.length;i++){ if(posts[i].id===currentCommentPostId) post=posts[i]; }
+  if(!post) for(var i=0;i<reels.length;i++){ if(reels[i].id===currentCommentPostId) post=reels[i]; }
+  if(!post) return;
+  var html='';
+  var cmts=post.comments||[];
+  if(!cmts.length) html='<p style="text-align:center;color:#aaa;padding:20px">No comments yet.<br>Be the first to comment! 💬</p>';
+  for(var i=0;i<cmts.length;i++){
+    var c=cmts[i];
+    var img=c.uImg||findUserByName(c.u)?.photo||'https://i.pravatar.cc/100?img=12';
+    html+='<div class="sheetComment"><img src="'+esc(img)+'" onclick="openUserProfile(\''+esc(c.u)+'\')"><div><b style="font-size:13px" onclick="openUserProfile(\''+esc(c.u)+'\')">'+esc(c.u)+'</b><p style="font-size:14px">'+esc(c.t)+'</p></div></div>';
+  }
+  document.getElementById('sheetList').innerHTML=html;
+  document.getElementById('sheetTitle').textContent=cmts.length+' comments';
+}
+function sendSheetComment(){
+  var inp=document.getElementById('sheetInput'); var text=inp.value.trim(); if(!text||!currentCommentPostId) return;
+  var post=null;
+  for(var i=0;i<posts.length;i++){ if(posts[i].id===currentCommentPostId) post=posts[i]; }
+  if(!post) for(var i=0;i<reels.length;i++){ if(reels[i].id===currentCommentPostId) post=reels[i]; }
+  if(!post) return;
+  if(!post.comments) post.comments=[];
+  post.comments.push({u:currentUser.username, uImg:currentUser.photo, t:text});
+  inp.value=''; saveLocal(); renderSheetComments(); renderAll();
+}
+function closeComments(){ document.getElementById('commentsSheet').classList.remove('open'); document.getElementById('sheetOverlay').classList.remove('show'); }
+// ===== FOLLOW + PROFILE TAP =====
+function toggleFollow(username, event){
+  if(event) event.stopPropagation();
+  if(username===currentUser.username) return;
+  var key=currentUser.uid+'_follows'; var list=followingMap[key]||[];
+  var idx=list.indexOf(username);
+  if(idx!==-1){ list.splice(idx,1); } else { list.push(username); }
+  followingMap[key]=list; saveFollowing(); renderAll(); renderMyGrid();
+  if(currentViewUser && currentViewUser.username===username) openUserProfile(username);
+}
+function openUserProfile(username){
+  if(username===currentUser.username){ showPage('profile'); return; }
+  var u=findUserByName(username); if(!u){
+    // Fallback if user not found - use post data
+    var post=null;
+    for(var i=0;i<posts.length;i++){ if(posts[i].user===username) post=posts[i]; }
+    if(!post) for(var i=0;i<reels.length;i++){ if(reels[i].user===username) post=reels[i]; }
+    if(!post) return;
+    u={username:username, photo:post.userImg, bio:"Creator in Lagos 🇳🇬", uid:"unknown"};
+  }
+  currentViewUser=u;
+  document.getElementById('upUsername').textContent='@'+u.username;
+  document.getElementById('upPic').src=u.photo;
+  document.getElementById('upName').textContent=u.username;
+  document.getElementById('upBio').textContent=u.bio||"Creator in Lagos 🇳🇬";
+  var mine=[];
+  for(var i=0;i<posts.length;i++){ if(posts[i].user===u.username) mine.push(posts[i]); }
+  for(var i=0;i<reels.length;i++){ if(reels[i].user===u.username) mine.push(reels[i]); }
+  document.getElementById('upPosts').textContent=mine.length;
+  document.getElementById('upFollowers').textContent=followerCountFor(u.username);
+  document.getElementById('upFollowing').textContent=u.uid!=="unknown"?followingCountFor(u.uid):0;
+  var btn=document.getElementById('upFollowBtn');
+  var following=isFollowing(u.username);
+  btn.textContent=following?'Following ✓':'Follow';
+  btn.style.background=following?'#262626':'#fe2c55';
+  var g=''; for(var i=0;i<mine.length;i++){ g+= mine[i].type==='video'?'<video src="'+mine[i].img+'"></video>':'<img src="'+mine[i].img+'">'; }
+  document.getElementById('upGrid').innerHTML=g||'<p style="padding:20px;color:#aaa">No posts yet</p>';
+  showPage('userProfile');
+}
+function toggleFollowFromProfile(){ if(currentViewUser) toggleFollow(currentViewUser.username, null); }
+function messageFromProfile(){ if(!currentViewUser) return; var u=findUserByName(currentViewUser.username); if(u) openChat(u.uid); }
 function renderAll(){
-  var storyHtml='<div class="story"><div class="storyRing" style="background:#333"><img src="'+esc(currentUser?currentUser.photo:'')+'"></div><b>Your story</b></div>';
-  for(var i=0;i<Math.min(allUsers.length,8);i++){ var u=allUsers[i]; if(u.uid===currentUser.uid) continue; storyHtml+='<div class="story"><div class="storyRing"><img src="'+esc(u.photo)+'"></div><b>'+esc(u.username)+'</b></div>'; }
+  var storyHtml='<div class="story" onclick="showPage(\'profile\')"><div class="storyRing" style="background:#333"><img src="'+esc(currentUser?currentUser.photo:'')+'"></div><b>Your story</b></div>';
+  for(var i=0;i<Math.min(allUsers.length,8);i++){ var u=allUsers[i]; if(u.uid===currentUser.uid) continue; storyHtml+='<div class="story" onclick="openUserProfile(\''+esc(u.username)+'\')"><div class="storyRing"><img src="'+esc(u.photo)+'"></div><b>'+esc(u.username)+'</b></div>'; }
   document.getElementById('stories').innerHTML=storyHtml;
   document.getElementById('emptyFeed').style.display=posts.length?'none':'block';
   var h='';
   for(var i=0;i<posts.length;i++){ var p=posts[i]; var count=likesCount[p.id]!==undefined?likesCount[p.id]:p.likes; var isLiked=likedMap[p.id];
     var media=p.type==='video'?'<video class="postVideo" src="'+p.img+'" controls playsinline></video>':'<img class="postImg" src="'+p.img+'" ondblclick="toggleLike(\''+p.id+'\')">';
     var comms=''; for(var c=0;c<(p.comments||[]).length;c++){ comms+='<p><b>'+esc(p.comments[c].u)+'</b> '+esc(p.comments[c].t)+'</p>'; }
-    h+='<div class="post"><div class="postHead"><img src="'+esc(p.userImg)+'"><div><b>'+esc(p.user)+'</b><span>Lagos</span></div><span style="margin-left:auto">•••</span></div>'+media+'<div class="actions"><span onclick="toggleLike(\''+p.id+'\')" style="cursor:pointer">'+(isLiked?'❤️':'🤍')+'</span><span onclick="document.getElementById(\'cInput_'+p.id+'\').focus()">💬</span><span onclick="alert(\'Link copied! Share it.\')">↗️</span><span class="save">🔖</span></div><div class="likes" onclick="toggleLike(\''+p.id+'\')">'+count+' likes - tap heart to like</div><div class="caption"><b>'+esc(p.user)+'</b> '+esc(p.caption)+'</div><div class="comments">Comments</div><div class="commentList">'+comms+'</div><div class="addComment"><img src="'+esc(currentUser.photo)+'"><input id="cInput_'+p.id+'" placeholder="Add a comment..."><button onclick="addComment(\''+p.id+'\')">Post</button></div></div>';
+    var following=isFollowing(p.user);
+    var followBtn=p.user===currentUser.username?'':'<button class="followSmall '+(following?'followed':'')+'" onclick="toggleFollow(\''+esc(p.user)+'\',event)">'+(following?'Following ✓':'Follow')+'</button>';
+    h+='<div class="post"><div class="postHead" onclick="openUserProfile(\''+esc(p.user)+'\')"><img src="'+esc(p.userImg)+'"><div><b>'+esc(p.user)+'</b><span>Lagos</span></div><span style="margin-left:auto">'+followBtn+'</span></div>'+media+'<div class="actions"><span onclick="toggleLike(\''+p.id+'\')" style="cursor:pointer">'+(isLiked?'❤️':'🤍')+'</span><span onclick="openComments(\''+p.id+'\')">💬</span><span onclick="alert(\'Link copied! Share it.\')">↗️</span><span class="save">🔖</span></div><div class="likes" onclick="toggleLike(\''+p.id+'\')">'+count+' likes - tap heart to like</div><div class="caption"><b>'+esc(p.user)+'</b> '+esc(p.caption)+'</div><div class="comments" onclick="openComments(\''+p.id+'\')">View all '+(p.comments?p.comments.length:0)+' comments 💬</div><div class="commentList">'+comms+'</div><div class="addComment"><img src="'+esc(currentUser.photo)+'"><input id="cInput_'+p.id+'" placeholder="Add a comment..."><button onclick="addComment(\''+p.id+'\')">Post</button></div></div>';
   }
   document.getElementById('feed').innerHTML=h;
   var ex=''; for(var i=0;i<posts.length;i++){ ex+= posts[i].type==='video'?'<video src="'+posts[i].img+'"></video>':'<img src="'+posts[i].img+'">'; }
   document.getElementById('explore').innerHTML=ex||'<p style="padding:20px;color:#aaa">No posts yet</p>';
   renderReels(); renderMyGrid(); renderDMList();
 }
+function toggleReelSound(btn){
+  var v=btn.parentElement.querySelector('video'); if(!v) return;
+  v.muted=!v.muted; btn.textContent=v.muted?'🔇':'🔊'; if(!v.muted){ v.play(); }
+}
 function renderReels(){
   document.getElementById('emptyReels').style.display=reels.length?'none':'block';
   var rh='';
   for(var i=0;i<reels.length;i++){ var p=reels[i]; var count=likesCount[p.id]!==undefined?likesCount[p.id]:p.likes;
-    rh+='<div class="reel">'+(p.type==='video'?'<video src="'+p.img+'" autoplay muted loop playsinline onclick="this.paused?this.play():this.pause()"></video>':'<img src="'+p.img+'">')+'<div class="reelInfo"><b>@'+esc(p.user)+'</b><p>'+esc(p.caption)+'</p></div><div class="reelActions"><div onclick="toggleLike(\''+p.id+'\')">'+(likedMap[p.id]?'❤️':'🤍')+'<span>'+count+'</span></div><div>💬<span>'+(p.comments?p.comments.length:0)+'</span></div><div onclick="alert(\'Link copied!\')">↗️<span>Share</span></div></div></div>';
+    var cCount=p.comments?p.comments.length:0;
+    var isOwn=p.user===currentUser.username;
+    var following=isFollowing(p.user);
+    // Profile circle + + button like TikTok screenshot
+    var profileHtml='';
+    if(isOwn){
+      profileHtml='<div class="reelProfileWrap"><img class="reelProfileImg" src="'+esc(p.userImg)+'" onclick="openUserProfile(\''+esc(p.user)+'\')"></div>';
+    } else {
+      profileHtml='<div class="reelProfileWrap"><img class="reelProfileImg" src="'+esc(p.userImg)+'" onclick="openUserProfile(\''+esc(p.user)+'\')"><button class="reelFollowBtn '+(following?'followed':'')+'" onclick="toggleFollow(\''+esc(p.user)+'\',event)">'+(following?'✓':'+')+'</button></div>';
+    }
+    var videoHtml='';
+    if(p.type==='video'){
+      videoHtml='<video src="'+p.img+'" loop playsinline controls preload="metadata" onclick="this.paused?this.play():this.pause()"></video><button class="soundBtn" onclick="toggleReelSound(this)">🔊</button>';
+    } else {
+      videoHtml='<img src="'+p.img+'">';
+    }
+    // Format like 36.9K - keep real number for small, K for large
+    var likeText=count>=1000?(count/1000).toFixed(1)+'K':count;
+    var commentText=cCount>=1000?(cCount/1000).toFixed(1)+'K':cCount;
+    rh+='<div class="reel">'+videoHtml+'<div class="reelInfo"><b onclick="openUserProfile(\''+esc(p.user)+'\')">@'+esc(p.user)+'</b><p>'+esc(p.caption)+'</p><p style="font-size:12px;color:#aaa">Tap video to play with sound 🔊</p></div><div class="reelActions">'+profileHtml+'<div onclick="toggleLike(\''+p.id+'\')">'+(likedMap[p.id]?'❤️':'🤍')+'<span>'+likeText+'</span></div><div onclick="openComments(\''+p.id+'\')">💬<span>'+commentText+'</span></div><div onclick="alert(\'Link copied!\')">↗️<span>Share</span></div></div></div>';
   }
   document.getElementById('reelsList').innerHTML=rh;
 }
@@ -254,13 +407,15 @@ function renderMyGrid(){
   for(var i=0;i<posts.length;i++){ if(posts[i].user===currentUser.username) mine.push(posts[i]); }
   for(var i=0;i<reels.length;i++){ if(reels[i].user===currentUser.username) mine.push(reels[i]); }
   document.getElementById('postCount').textContent=mine.length;
+  document.getElementById('followerCount').textContent=followerCountFor(currentUser.username);
+  document.getElementById('followingCount').textContent=followingCountFor(currentUser.uid);
   var g=''; for(var i=0;i<mine.length;i++){ g+= mine[i].type==='video'?'<video src="'+mine[i].img+'"></video>':'<img src="'+mine[i].img+'">'; }
   document.getElementById('myGrid').innerHTML=g||'<p style="padding:20px;color:#aaa">No posts yet - Tap ➕ to post from gallery</p>';
 }
 function renderDMList(){
   if(!currentUser) return;
   var others=[]; for(var i=0;i<allUsers.length;i++){ if(allUsers[i].uid!==currentUser.uid) others.push(allUsers[i]); }
-  if(!others.length){ document.getElementById('dmList').innerHTML='<p style="padding:14px;color:#aaa">No other real users yet on THIS phone.<br>To chat with a friend on ANOTHER phone, you need Firebase. For now, create a 2nd account on this phone to test chat:<br><br>1. Logout<br>2. Sign Up as friend2<br>3. Logout, Log in as you<br>4. You will see friend2 here.</p>'; return; }
+  if(!others.length){ document.getElementById('dmList').innerHTML='<p style="padding:14px;color:#aaa">No other real users yet on THIS phone.<br>To test chat: Logout > Sign Up as friend2 > Logout, Log in as you > You will see friend2 here.</p>'; return; }
   var html=''; for(var i=0;i<others.length;i++){ var u=others[i]; html+='<div class="chatListItem" onclick="openChat(\''+u.uid+'\')"><img src="'+esc(u.photo)+'"><div><b>@'+esc(u.username)+'</b><br><small>Tap to chat 💬</small></div><span style="margin-left:auto;color:#0095f6">›</span></div>'; }
   document.getElementById('dmList').innerHTML=html;
 }
@@ -281,7 +436,7 @@ function sendRealMessage(){
 function doSearch(q){
   if(!q){ document.getElementById('searchResults').innerHTML=''; return; }
   var found=[]; for(var i=0;i<allUsers.length;i++){ if(allUsers[i].username.toLowerCase().indexOf(q.toLowerCase())!==-1 && allUsers[i].uid!==currentUser.uid) found.push(allUsers[i]); }
-  var html=''; for(var i=0;i<found.length;i++){ var u=found[i]; html+='<div style="display:flex;align-items:center;gap:10px;padding:10px 12px"><img src="'+esc(u.photo)+'" style="width:40px;height:40px;border-radius:50%"><b>@'+esc(u.username)+'</b><button class="followSmall" style="margin-left:auto" onclick="openChat(\''+u.uid+'\')">Message 💬</button></div>'; }
+  var html=''; for(var i=0;i<found.length;i++){ var u=found[i]; var following=isFollowing(u.username); html+='<div style="display:flex;align-items:center;gap:10px;padding:10px 12px"><img src="'+esc(u.photo)+'" style="width:40px;height:40px;border-radius:50%" onclick="openUserProfile(\''+esc(u.username)+'\')"><b onclick="openUserProfile(\''+esc(u.username)+'\')">@'+esc(u.username)+'</b><button class="followSmall '+(following?'followed':'')+'" style="margin-left:auto" onclick="toggleFollow(\''+esc(u.username)+'\',event)">'+(following?'Following ✓':'Follow')+'</button><button class="followSmall" style="background:#262626" onclick="openChat(\''+u.uid+'\')">Message 💬</button></div>'; }
   document.getElementById('searchResults').innerHTML=html||'<p style="padding:12px;color:#aaa">No real user named "'+esc(q)+'"</p>';
 }
 function editProfile(){
@@ -291,7 +446,6 @@ function editProfile(){
   document.getElementById('profileName').textContent=currentUser.username; document.getElementById('profileBio').textContent=currentUser.bio;
   saveLocal(); alert('Profile updated! To change photo, tap the ✏️ on your profile picture.'); renderAll();
 }
-// Auto-login if already logged in
 if(currentUser){ enterApp(); }
 </script>
 </body>
