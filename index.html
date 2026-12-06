@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SwiftGram - Real</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#000;color:#fff;max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:70px}
+.top{position:sticky;top:0;background:#000;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #222}
+.logo{font-family:Georgia,serif;font-size:28px;font-weight:700}
+.topIcons{display:flex;gap:18px;font-size:22px;cursor:pointer}
+.stories{display:flex;gap:12px;overflow-x:auto;padding:12px 10px;scrollbar-width:none}
+.story{flex:none;text-align:center;width:72px;cursor:pointer}
+.storyRing{width:68px;height:68px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)}
+.storyRing img{width:100%;height:100%;border-radius:50%;border:3px solid #000;object-fit:cover}
+.story b{font-size:11px;display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.post{border-bottom:1px solid #222;padding-bottom:12px}
+.postHead{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.postHead img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.postHead b{font-size:14px}
+.postHead span{font-size:12px;color:#aaa;display:block}
+.postImg{width:100%;aspect-ratio:1/1;object-fit:cover}
+.actions{display:flex;gap:16px;padding:10px 12px 4px;font-size:26px;align-items:center}
+.actions .save{margin-left:auto}
+.likes{padding:2px 12px;font-size:14px;font-weight:700}
+.caption{padding:2px 12px;font-size:14px}
+.comments{padding:2px 12px;font-size:13px;color:#aaa}
+.addComment{display:flex;gap:8px;padding:8px 12px}
+.addComment img{width:28px;height:28px;border-radius:50%}
+.addComment input{flex:1;background:transparent;border:none;color:#fff;outline:none}
+.addComment button{background:none;border:none;color:#0095f6;font-weight:700}
+.commentList{padding:0 12px}.commentList p{font-size:13px;margin:3px 0}
+.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#000;border-top:1px solid #222;display:flex;justify-content:space-around;padding:10px 0 14px;font-size:26px;z-index:20}
+.bottom button{background:none;border:none;color:#fff;font-size:26px}
+.page{display:none}.page.active{display:block}
+.exploreGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px}
+.exploreGrid img{width:100%;aspect-ratio:1/1;object-fit:cover}
+.reel{height:calc(100vh - 130px);position:relative;background:#000;scroll-snap-align:start}
+.reel video{width:100%;height:100%;object-fit:cover}
+.reelInfo{position:absolute;bottom:90px;left:12px;right:70px}
+.reelActions{position:absolute;right:10px;bottom:100px;display:flex;flex-direction:column;gap:18px;text-align:center;font-size:28px}
+.reelActions span{font-size:12px;display:block}
+.profileHead{padding:16px 14px;display:flex;gap:16px;align-items:center}
+.profileHead img{width:84px;height:84px;border-radius:50%;object-fit:cover}
+.pStats{display:flex;gap:18px;text-align:center;flex:1}.pStats b{display:block}.pStats span{font-size:12px;color:#aaa}
+.pBio{padding:0 14px 12px;font-size:14px}.pBtns{display:flex;gap:8px;padding:0 14px 14px}.pBtns button{flex:1;padding:8px;border-radius:8px;border:none;font-weight:700}
+.createBox{padding:16px}.createBox textarea{width:100%;height:90px;background:#111;border:1px solid #222;border-radius:12px;color:#fff;padding:12px;outline:none}
+.createBox input{width:100%;padding:12px;background:#111;border:1px solid #222;border-radius:12px;color:#fff;margin-top:10px;outline:none}
+.createBox button{width:100%;padding:13px;background:#0095f6;color:#fff;border:none;border-radius:12px;font-weight:800;margin-top:12px}
+.pick{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.pick img{width:70px;height:70px;border-radius:10px;object-fit:cover;border:2px solid transparent}.pick img.sel{border-color:#0095f6}
+.authBox{padding:30px 20px;text-align:center}.authBox h1{font-family:Georgia,serif;font-size:42px;margin:20px 0 8px}.authBox p{color:#aaa;font-size:14px;margin-bottom:20px}.authBox input{width:100%;padding:14px;background:#111;border:1px solid #222;border-radius:10px;color:#fff;margin-bottom:10px;outline:none}.authBox button{width:100%;padding:14px;background:#0095f6;color:#fff;border:none;border-radius:10px;font-weight:800;margin-top:6px}.authBox .ghost{background:#262626}
+.chatListItem{display:flex;gap:12px;padding:12px;align-items:center;border-bottom:1px solid #111;cursor:pointer}
+.chatListItem img{width:52px;height:52px;border-radius:50%;object-fit:cover}
+.chatListItem small{color:#aaa;display:block}
+.chatHeader{position:sticky;top:49px;background:#000;display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid #222;z-index:5}
+.chatHeader img{width:36px;height:36px;border-radius:50%}
+.msgs{padding:12px;display:flex;flex-direction:column;gap:8px;min-height:55vh}
+.bubble{max-width:75%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.4}
+.me{align-self:flex-end;background:#0095f6;border-bottom-right-radius:4px}
+.them{align-self:flex-start;background:#262626;border-bottom-left-radius:4px}
+.msgInput{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#000;display:flex;gap:8px;padding:10px;border-top:1px solid #222;z-index:15}
+.msgInput input{flex:1;background:#262626;border:none;border-radius:20px;padding:12px;color:#fff;outline:none}
+.msgInput button{background:#0095f6;color:#fff;border:none;border-radius:50%;width:44px;height:44px;font-size:18px}
+.onlineDot{width:12px;height:12px;background:#4CAF50;border-radius:50%;border:2px solid #000;margin-left:-16px;margin-top:30px}
+.followSmall{padding:5px 12px;background:#0095f6;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:12px}
+.searchBox{padding:12px}.searchBox input{width:100%;padding:12px;background:#262626;border:none;border-radius:10px;color:#fff;outline:none}
+</style>
+<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script>
+</head>
+<body>
+
+<!-- AUTH PAGE -->
+<div id="page-auth" class="page active">
+  <div class="authBox">
+    <div style="font-size:60px">📸</div>
+    <h1>Swift<i>Gram</i></h1>
+    <p>Sign up to see photos and videos from your friends. Real chat, real people.</p>
+    <input id="authUsername" placeholder="Username - e.g. boniface123">
+    <input id="authEmail" placeholder="Email">
+    <input id="authPass" type="password" placeholder="Password">
+    <button onclick="doSignup()">Sign Up ✨</button>
+    <button class="ghost" onclick="doLogin()">Log In</button>
+    <p style="margin-top:14px;font-size:12px;color:#666">By signing up, you agree to SwiftGram. Your account is real - friends can find you and DM you.</p>
+    <p id="authMsg" style="color:#ff6b6b;font-size:13px;margin-top:10px"></p>
+    <p style="margin-top:18px;font-size:12px;color:#aaa">Demo without Firebase? <a href="#" onclick="useDemo()" style="color:#0095f6">Continue as Demo User</a></p>
+  </div>
+</div>
+
+<!-- MAIN APP (hidden until login) -->
+<div id="mainApp" style="display:none">
+<div class="top">
+  <div class="logo">Swift<i>Gram</i></div>
+  <div class="topIcons"><span onclick="showPage('create')">➕</span><span onclick="showPage('dm')">💬 <span id="dmBadge" style="background:#ff3040;padding:1px 6px;border-radius:10px;font-size:12px;display:none">•</span></span><span onclick="doLogout()" style="font-size:14px">Logout</span></div>
+</div>
+
+<div id="page-home" class="page active">
+  <div style="padding:8px 12px;font-size:13px;color:#4CAF50">● Logged in as <b id="myNameLabel">@you</b> - Real Account ✅</div>
+  <div class="stories" id="stories"></div>
+  <div id="feed"></div>
+</div>
+
+<div id="page-search" class="page">
+  <div class="searchBox"><input id="searchInput" placeholder="🔍 Search real users..." oninput="doSearch(this.value)"></div>
+  <div id="searchResults"></div>
+  <div class="exploreGrid" id="explore"></div>
+</div>
+
+<div id="page-reels" class="page"><div id="reelsList" style="scroll-snap-type:y mandatory;overflow-y:auto;height:calc(100vh - 130px)"></div></div>
+
+<div id="page-create" class="page">
+  <div class="createBox"><h2>Create New Post</h2><p id="createAs" style="color:#aaa;font-size:13px;margin:8px 0"></p><textarea id="captionInput" placeholder="Write a caption... ✍️"></textarea><div class="pick" id="pickPhotos"></div><input id="imgUrlInput" placeholder="Or paste image link..."><button onclick="publishPost()">Share Post ✨</button></div>
+</div>
+
+<div id="page-profile" class="page">
+  <div class="profileHead"><img src="https://i.pravatar.cc/200?img=12" id="profilePic"><div class="pStats"><div><b id="postCount">0</b><span>posts</span></div><div><b id="followerCount">0</b><span>followers</span></div><div><b>0</b><span>following</span></div></div></div>
+  <div class="pBio"><b id="profileName">Your Name</b><span id="profileBio">Creator in Lagos 🇳🇬<br>SwiftGram • Real Account</span></div>
+  <div class="pBtns"><button onclick="editProfile()" style="background:#262626;color:#fff">Edit Profile</button><button onclick="showPage('dm')" style="background:#262626;color:#fff">Messages</button></div>
+  <div class="exploreGrid" id="myGrid"></div>
+</div>
+
+<!-- DM LIST - REAL USERS -->
+<div id="page-dm" class="page">
+  <h2 style="padding:14px">Messages - Real Users 💬</h2>
+  <p style="padding:0 14px 10px;color:#aaa;font-size:13px">These are REAL people who signed up on SwiftGram. Tap to chat - they will get your message instantly.</p>
+  <div id="dmList"><p style="padding:14px;color:#aaa">Loading real users...</p></div>
+  <button onclick="showPage('search')" style="margin:14px;padding:12px;background:#0095f6;color:#fff;border:none;border-radius:10px;width:calc(100% - 28px)">Find New People to Chat</button>
+</div>
+
+<!-- CHAT ROOM - REAL CHAT -->
+<div id="page-chat" class="page">
+  <div class="chatHeader"><button onclick="showPage('dm')" style="background:none;border:none;color:#fff;font-size:22px">←</button><img id="chatAvatar" src=""><div><b id="chatName">@user</b><small style="color:#4CAF50" id="chatStatus">● Active now - Real Chat</small></div></div>
+  <div class="msgs" id="chatMsgs"></div>
+  <div class="msgInput"><input id="chatInput" placeholder="Message..."><button onclick="sendRealMessage()">➤</button></div>
+</div>
+
+<div class="bottom">
+  <button onclick="showPage('home')">🏠</button><button onclick="showPage('search')">🔍</button><button onclick="showPage('create')">➕</button><button onclick="showPage('reels')">🎞️</button><button onclick="showPage('profile')">👤</button>
+</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "firebase/app";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "firebase/auth";
+import { getFirestore, collection, addDoc, setDoc, doc, getDocs, query, orderBy, onSnapshot, serverTimestamp, where } from "firebase/firestore";
+
+// ============ PASTE YOUR FIREBASE CONFIG HERE ============
+// Replace this whole object with the one from Firebase > Project Settings
+const firebaseConfig = {
+  apiKey: "AIzaSyDaWyZCFWFo1d4CdHyUz5syOSqflopAYKA",
+  authDomain: "swiftgram.firebaseapp.com",
+  projectId: "swiftgram",
+  storageBucket: "swiftgram.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "1:123456789:web:abc123"
+};
+// ==========================================================
+
+let app=null, auth=null, db=null, firebaseReady=false;
+try{
+  if(firebaseConfig.apiKey!=="PASTE_YOUR_FIREBASE_CONFIG_HERE"){
+    app=initializeApp(firebaseConfig); auth=getAuth(app); db=getFirestore(app); firebaseReady=true;
+  }
+}catch(e){ console.log("Firebase not configured yet, using demo mode",e); }
+
+let currentUser=null; // {uid, username, email, photo}
+let demoMode=false;
+let demoUsers=[
+  {uid:"demo1", username:"davido", photo:"https://i.pravatar.cc/100?img=11"},
+  {uid:"demo2", username:"wizkid", photo:"https://i.pravatar.cc/100?img=13"},
+  {uid:"demo3", username:"ayra_starr", photo:"https://i.pravatar.cc/100?img=47"},
+];
+let allUsers=[...demoUsers];
+let posts=[
+  {user:"davido", userImg:"https://i.pravatar.cc/100?img=11", img:"https://picsum.photos/600/600?random=11", caption:"Lagos nights hit different 🌃✨", likes:1248, comments:[]},
+  {user:"ayra_starr", userImg:"https://i.pravatar.cc/100?img=47", img:"https://picsum.photos/600/600?random=22", caption:"New music loading... 🎶", likes:8942, comments:[]},
+  {user:"wizkid", userImg:"https://i.pravatar.cc/100?img=13", img:"https://picsum.photos/600/600?random=33", caption:"Big Wiz 🦅", likes:15234, comments:[]},
+];
+let currentChatUser=null; let unsubscribeChat=null; let myPosts=[];
+let pickImgs=["https://picsum.photos/600/600?random=101","https://picsum.photos/600/600?random=102","https://picsum.photos/600/600?random=103","https://picsum.photos/600/600?random=104"];
+let selectedImg=pickImgs[0];
+
+window.showPage=function(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  let el=document.getElementById('page-'+p); if(el) el.classList.add('active');
+  if(p==='dm') loadRealUsers();
+  if(p==='profile') renderMyGrid();
+  window.scrollTo(0,0);
+}
+window.useDemo=function(){
+  demoMode=true; currentUser={uid:"demo-you", username:"you", email:"you@demo.com", photo:"https://i.pravatar.cc/100?img=12"};
+  enterApp();
+}
+window.doSignup=async function(){
+  let username=document.getElementById('authUsername').value.trim();
+  let email=document.getElementById('authEmail').value.trim();
+  let pass=document.getElementById('authPass').value;
+  if(!username||!email||!pass) return setAuthMsg("Fill username, email and password");
+  if(!firebaseReady) return setAuthMsg("⚠️ Paste your Firebase config first! Or tap 'Continue as Demo User' below to test.");
+  try{
+    let cred=await createUserWithEmailAndPassword(auth,email,pass);
+    // Save real user profile in Firestore - so others can find you
+    await setDoc(doc(db,"users",cred.user.uid),{username:username,email:email,photo:"https://i.pravatar.cc/100?img="+Math.floor(Math.random()*70),createdAt:serverTimestamp()});
+    setAuthMsg("✅ Account created! Logging you in...");
+  }catch(e){ setAuthMsg(e.message); }
+}
+window.doLogin=async function(){
+  let email=document.getElementById('authEmail').value.trim();
+  let pass=document.getElementById('authPass').value;
+  if(!firebaseReady) return setAuthMsg("⚠️ Paste Firebase config first! Or use Demo.");
+  try{ await signInWithEmailAndPassword(auth,email,pass); }catch(e){ setAuthMsg(e.message); }
+}
+window.doLogout=async function(){
+  if(firebaseReady){ try{ await signOut(auth);}catch(e){} }
+  location.reload();
+}
+function setAuthMsg(t){ document.getElementById('authMsg').textContent=t; }
+function enterApp(){
+  document.getElementById('page-auth').style.display='none';
+  document.getElementById('mainApp').style.display='block';
+  document.getElementById('myNameLabel').textContent='@'+currentUser.username;
+  document.getElementById('profileName').textContent=currentUser.username;
+  document.getElementById('profilePic').src=currentUser.photo;
+  document.getElementById('createAs').textContent='Posting as @'+currentUser.username;
+  renderAll();
+  if(firebaseReady) loadRealUsers();
+}
+if(firebaseReady){
+  onAuthStateChanged(auth, async (user)=>{
+    if(user){
+      // Load my real profile from Firestore
+      try{
+        let snap=await getDocs(query(collection(db,"users"), where("email","==",user.email)));
+        let data=null; snap.forEach(d=>data=d.data());
+        currentUser={uid:user.uid, username:data?.username||user.email.split('@')[0], email:user.email, photo:data?.photo||"https://i.pravatar.cc/100?img=12"};
+      }catch(e){ currentUser={uid:user.uid, username:user.email.split('@')[0], email:user.email, photo:"https://i.pravatar.cc/100?img=12"}; }
+      enterApp();
+    }
+  });
+}
+async function loadRealUsers(){
+  if(!firebaseReady || demoMode){
+    // Demo mode - show demo users, chat is local
+    allUsers=[...demoUsers].filter(u=>u.uid!==currentUser?.uid);
+    renderDMList(); return;
+  }
+  try{
+    let snap=await getDocs(collection(db,"users"));
+    allUsers=[]; snap.forEach(d=>{ let data=d.data(); if(d.id!==currentUser.uid) allUsers.push({uid:d.id, username:data.username, photo:data.photo||"https://i.pravatar.cc/100?img=12"}); });
+    renderDMList();
+  }catch(e){ document.getElementById('dmList').innerHTML='<p style="padding:14px;color:#ff6b6b">Firestore error: '+e.message+'</p>'; }
+}
+function renderDMList(){
+  if(!allUsers.length){ document.getElementById('dmList').innerHTML='<p style="padding:14px;color:#aaa">No other real users yet. Share your link with a friend - when they sign up, they will appear here instantly!</p>'; return; }
+  document.getElementById('dmList').innerHTML=allUsers.map(u=>'<div class="chatListItem" onclick="openChat(\''+u.uid+'\')"><img src="'+u.photo+'"><div style="position:relative"><div class="onlineDot" style="position:absolute;left:36px;top:30px"></div></div><div><b>@'+u.username+'</b><small>Tap to chat - Real Chat 💬</small></div><span style="margin-left:auto;color:#0095f6">›</span></div>').join('');
+}
+window.openChat=function(uid){
+  let u=allUsers.find(x=>x.uid===uid); if(!u) return;
+  currentChatUser=u;
+  document.getElementById('chatName').textContent='@'+u.username;
+  document.getElementById('chatAvatar').src=u.photo;
+  showPage('chat');
+  // Listen for REAL messages
+  if(unsubscribeChat) unsubscribeChat();
+  if(!firebaseReady || demoMode){
+    // Demo: local messages
+    renderLocalChat(); return;
+  }
+  let chatId=[currentUser.uid, uid].sort().join('_');
+  let q=query(collection(db,"chats",chatId,"messages"), orderBy("createdAt","asc"));
+  unsubscribeChat=onSnapshot(q,(snap)=>{
+    let html=''; snap.forEach(d=>{ let m=d.data(); let isMe=m.senderId===currentUser.uid; html+='<div class="bubble '+(isMe?'me':'them')+'"><b style="font-size:11px;opacity:.7">'+(isMe?'You':'@'+u.username)+'</b><br>'+escapeHtml(m.text)+'</div>'; });
+    document.getElementById('chatMsgs').innerHTML=html || '<p style="text-align:center;color:#aaa;padding:20px">No messages yet. Say hi! 👋<br>This is REAL - they will see it.</p>';
+    window.scrollTo(0, document.body.scrollHeight);
+  });
+}
+let localMsgs={};
+function renderLocalChat(){
+  let msgs=localMsgs[currentChatUser.uid]||[];
+  document.getElementById('chatMsgs').innerHTML=msgs.map(m=>'<div class="bubble '+(m.me?'me':'them')+'">'+escapeHtml(m.text)+'</div>').join('') || '<p style="text-align:center;color:#aaa;padding:20px">Demo Chat - Connect Firebase for real chat with real users.</p>';
+}
+window.sendRealMessage=async function(){
+  let inp=document.getElementById('chatInput'); let text=inp.value.trim(); if(!text||!currentChatUser) return; inp.value='';
+  if(!firebaseReady || demoMode){
+    if(!localMsgs[currentChatUser.uid]) localMsgs[currentChatUser.uid]=[];
+    localMsgs[currentChatUser.uid].push({me:true,text:text});
+    // Fake reply for demo only
+    setTimeout(()=>{ localMsgs[currentChatUser.uid].push({me:false,text:"Hey! Got your message - this is demo reply. Connect Firebase for real reply from real user! 👋"}); renderLocalChat(); },1000);
+    renderLocalChat(); return;
+  }
+  let chatId=[currentUser.uid, currentChatUser.uid].sort().join('_');
+  await addDoc(collection(db,"chats",chatId,"messages"),{senderId:currentUser.uid, senderName:currentUser.username, text:text, createdAt:serverTimestamp()});
+}
+function escapeHtml(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+window.publishPost=function(){
+  let cap=document.getElementById('captionInput').value || "New post on SwiftGram ✨";
+  let url=document.getElementById('imgUrlInput').value.trim(); if(url) selectedImg=url;
+  posts.unshift({user:currentUser.username, userImg:currentUser.photo, img:selectedImg, caption:cap, likes:0, comments:[]});
+  myPosts.unshift({img:selectedImg, caption:cap});
+  document.getElementById('captionInput').value=''; renderAll(); showPage('home'); alert('Posted! 🎉');
+}
+window.editProfile=function(){ let n=prompt('New username:',currentUser.username); if(n){ currentUser.username=n; document.getElementById('profileName').textContent=n; document.getElementById('myNameLabel').textContent='@'+n; } }
+window.doSearch=function(q){
+  if(!q){ document.getElementById('searchResults').innerHTML=''; return; }
+  let found=allUsers.filter(u=>u.username.toLowerCase().includes(q.toLowerCase()));
+  document.getElementById('searchResults').innerHTML=found.map(u=>'<div style="display:flex;align-items:center;gap:10px;padding:10px 12px"><img src="'+u.photo+'" style="width:40px;height:40px;border-radius:50%"><b>@'+u.username+'</b><button class="followSmall" style="margin-left:auto" onclick="openChat(\''+u.uid+'\')">Message 💬</button></div>').join('') || '<p style="padding:12px;color:#aaa">No real user named "'+q+'" yet</p>';
+}
+function renderAll(){
+  // Stories - real users + demo
+  let storyHtml='<div class="story"><div class="storyRing" style="background:#333"><img src="'+currentUser.photo+'"></div><b>Your story</b></div>';
+  allUsers.slice(0,6).forEach(u=>{ storyHtml+='<div class="story"><div class="storyRing"><img src="'+u.photo+'"></div><b>'+u.username+'</b></div>'; });
+  document.getElementById('stories').innerHTML=storyHtml;
+  // Feed
+  let h=''; posts.forEach((p,i)=>{
+    h+='<div class="post"><div class="postHead"><img src="'+p.userImg+'"><div><b>'+p.user+'</b><span>Lagos • Original audio</span></div><span style="margin-left:auto">•••</span></div><img class="postImg" src="'+p.img+'" ondblclick="this.style.transform=\'scale(1.05)\';setTimeout(()=>this.style.transform=\'scale(1)\',200)"><div class="actions"><span onclick="this.textContent=this.textContent===\'🤍\'?\'❤️\':\'🤍\'">🤍</span><span>💬</span><span>↗️</span><span class="save">🔖</span></div><div class="likes">'+p.likes.toLocaleString()+' likes</div><div class="caption"><b>'+p.user+'</b> '+p.caption+'</div><div class="comments">View all comments</div><div class="commentList">'+p.comments.map(c=>'<p><b>'+c.u+'</b> '+c.t+'</p>').join('')+'</div><div class="addComment"><img src="'+currentUser.photo+'"><input placeholder="Add a comment..." onkeydown="if(event.key===\'Enter\'){posts['+i+'].comments.push({u:\''+currentUser.username+'\',t:this.value});this.value=\'\';renderAll();}"><button>Post</button></div></div>';
+  });
+  document.getElementById('feed').innerHTML=h;
+  // Explore
+  let eh=''; for(let i=1;i<=18;i++){ eh+='<img src="https://picsum.photos/400/400?random='+(200+i)+'">'; } document.getElementById('explore').innerHTML=eh;
+  // Reels - REAL VIDEOS
+  let videos=[
+    "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+    "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+    "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+    "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+    "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4"
+  ];
+  let rh=''; videos.forEach((v,i)=>{
+    rh+='<div class="reel"><video src="'+v+'" autoplay muted loop playsinline onclick="this.paused?this.play():this.pause()"></video><div class="reelInfo"><b>@'+(allUsers[i]?.username||'swiftgram')+'</b><p>Real Video Reel 🔥 Tap to pause/play</p><p>🎵 Original audio</p></div><div class="reelActions"><div>❤️<span>'+(1200+i*300)+'</span></div><div>💬<span>234</span></div><div>↗️<span>Share</span></div></div></div>';
+  });
+  document.getElementById('reelsList').innerHTML=rh;
+  // Pick photos
+  document.getElementById('pickPhotos').innerHTML=pickImgs.map(src=>'<img src="'+src+'" class="'+(selectedImg===src?'sel':'')+'" onclick="selectPick(\''+src+'\')">').join('');
+  renderMyGrid();
+}
+window.selectPick=function(src){ selectedImg=src; renderAll(); }
+function renderMyGrid(){
+  document.getElementById('postCount').textContent=myPosts.length;
+  document.getElementById('myGrid').innerHTML=myPosts.map(p=>'<img src="'+p.img+'">').join('') || '<p style="padding:20px;text-align:center;color:#aaa">No posts yet</p>';
+}
+</script>
+</body>
+</html>
